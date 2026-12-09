@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>El Vestuario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet" />
+<style>
+  :root {
+    --surface:#FDFBF7; --on-surface:#1C1917; --card:#FFFFFF; --tertiary:#F4F0E6; --inverse:#1C1917; --on-inverse:#FDFBF7;
+    --muted:#78716C; --brand:#22C55E; --brand2:#16A34A; --brand-soft:#DCFCE7; --on-brand-soft:#14532D;
+    --error:#E11D48; --error-soft:#FFE4E6; --warning:#FACC15; --on-warning:#713F12;
+    --gold:#FACC15; --silver:#D6D3D1; --bronze:#F59E0B; --border:#EBE5D8; --border2:#D6CEC0;
+    --display:'Fredoka',system-ui,sans-serif; --text:'Nunito',system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { background:var(--surface); color:var(--on-surface); font-family:var(--text); }
+  button { font-family:inherit; border:none; cursor:pointer; background:none; color:inherit; }
+  input { font-family:inherit; }
+  .app { max-width:760px; margin:0 auto; min-height:100vh; padding-bottom:90px; position:relative; }
+  header { display:flex; align-items:center; gap:12px; padding:20px 20px 4px; }
+  header h1 { font-family:var(--display); font-size:32px; font-weight:700; }
+  header p { color:var(--muted); font-size:14px; }
+  .hbtn { width:48px; height:48px; border-radius:24px; background:var(--brand-soft); color:var(--on-brand-soft); font-size:24px; }
+  .grow { flex:1; min-width:0; }
+  .period { display:flex; gap:8px; overflow-x:auto; padding:10px 16px; scrollbar-width:none; }
+  .period::-webkit-scrollbar { display:none; }
+  .chip { flex-shrink:0; height:36px; padding:0 14px; border-radius:999px; border:1.5px solid var(--border); background:var(--card); font-weight:700; font-size:14px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+  .chip.sel { background:var(--brand-soft); border-color:var(--brand); color:var(--on-brand-soft); }
+  .chip.dark { background:var(--inverse); color:var(--on-inverse); border-color:var(--inverse); }
+  .chip.new { background:var(--brand-soft); border-color:var(--brand-soft); color:var(--on-brand-soft); }
+  .seg { display:flex; background:var(--tertiary); border-radius:999px; padding:4px; height:48px; margin:0 16px 12px; }
+  .seg button { flex:1; border-radius:999px; font-weight:700; font-size:14px; color:var(--muted); }
+  .seg button.on { background:var(--card); color:var(--on-surface); box-shadow:0 2px 4px rgba(0,0,0,.08); }
+  .bote-row { display:flex; gap:10px; padding:0 16px 12px; }
+  .bote { flex:1.4; background:var(--brand-soft); color:var(--on-brand-soft); border-radius:24px; padding:18px; }
+  .bote small, .pend small { font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:.5px; }
+  .bote b { display:block; font-family:var(--display); font-size:38px; font-weight:700; margin:4px 0; }
+  .pend { flex:1; background:var(--error-soft); color:var(--error); border-radius:24px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; }
+  .pend b { font-family:var(--display); font-size:24px; font-weight:700; }
+  .list { padding:0 16px; display:flex; flex-direction:column; gap:10px; }
+  .card { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:12px; }
+  .card.click { cursor:pointer; }
+  .card .t { font-weight:800; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card .s { font-size:13px; color:var(--muted); margin-top:2px; }
+  .avatar { width:40px; height:40px; border-radius:20px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:600; flex-shrink:0; background:var(--brand-soft); color:var(--on-brand-soft); }
+  .avatar.err { background:var(--error-soft); color:var(--error); }
+  .amount { font-family:var(--display); font-weight:700; font-size:18px; }
+  .round { width:44px; height:44px; border-radius:22px; font-size:20px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+  .round.ok { background:var(--brand); color:#fff; }
+  .round.ghost { background:var(--tertiary); }
+  .round.plain { color:var(--muted); }
+  table { width:calc(100% - 32px); margin:0 16px; border-collapse:collapse; }
+  th { font-size:12px; text-transform:uppercase; color:var(--muted); font-weight:800; text-align:left; padding:8px 12px; }
+  td { padding:12px; font-weight:700; font-size:15px; }
+  tr:nth-child(even) td { background:var(--tertiary); }
+  tr td:first-child { border-radius:12px 0 0 12px; } tr td:last-child { border-radius:0 12px 12px 0; }
+  .r { text-align:right; } .c { text-align:center; }
+  .podium { display:flex; align-items:flex-end; gap:8px; padding:0 16px 16px; }
+  .pod { flex:1; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:14px 6px; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; }
+  .pod.first { background:var(--brand-soft); border-color:var(--brand); padding:20px 6px; }
+  .medal { width:26px; height:26px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:700; color:var(--on-warning); font-size:14px; }
+  .pod .n { font-weight:800; font-size:14px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pod .a { font-family:var(--display); font-weight:700; font-size:24px; }
+  .pod .m { font-size:11px; color:var(--muted); font-weight:700; }
+  .avg { font-family:var(--display); font-weight:700; font-size:18px; color:var(--brand2); }
+  .meta { padding:0 16px 8px; color:var(--muted); font-size:13px; font-weight:700; }
+  .empty { text-align:center; padding:48px 24px; }
+  .empty .ic { width:88px; height:88px; border-radius:44px; background:var(--brand-soft); color:var(--brand2); font-size:40px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:16px; }
+  .empty h3 { font-family:var(--display); font-size:18px; font-weight:600; }
+  .empty p { color:var(--muted); font-size:14px; margin-top:6px; }
+  .fab { position:fixed; bottom:86px; right:max(16px, calc(50% - 364px)); height:58px; border-radius:999px; padding:0 22px; display:flex; align-items:center; gap:8px; font-weight:800; font-size:16px; color:#fff; background:var(--brand); box-shadow:0 6px 14px rgba(0,0,0,.18); }
+  .fab.danger { background:var(--error); }
+  .fab i { font-size:24px; }
+  nav.tabs { position:fixed; bottom:0; left:0; right:0; height:70px; background:var(--card); border-top:1px solid var(--border); display:flex; justify-content:center; padding-bottom:env(safe-area-inset-bottom); }
+  nav.tabs button { flex:1; max-width:250px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:12px; font-weight:700; color:var(--muted); }
+  nav.tabs button i { font-size:26px; }
+  nav.tabs button.on { color:var(--on-surface); }
+  .addrow { display:flex; gap:8px; padding:0 16px 12px; }
+  .input { height:52px; border-radius:16px; background:var(--card); border:1.5px solid var(--border); padding:0 16px; font-size:16px; color:var(--on-surface); width:100%; min-width:0; outline:none; }
+  .input:focus { border-color:var(--brand); }
+  .sheet .input { background:var(--tertiary); border-color:transparent; }
+  .sq { width:52px; height:52px; border-radius:16px; background:var(--brand); color:#fff; font-size:26px; flex-shrink:0; }
+  .sq:disabled { opacity:.45; }
+  .btn { height:52px; border-radius:999px; width:100%; font-weight:800; font-size:16px; display:flex; align-items:center; justify-content:center; gap:8px; background:var(--brand); color:#fff; }
+  .btn.danger { background:var(--error); } .btn.dark { background:var(--inverse); color:var(--on-inverse); } .btn.ghost { background:var(--tertiary); color:var(--on-surface); }
+  .btn.wa { background:#25D366; color:#fff; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .badge { background:var(--brand); color:#fff; border-radius:999px; padding:4px 12px; font-size:12px; font-weight:800; }
+  .link { color:var(--brand2); font-weight:800; font-size:14px; height:44px; padding:0 10px; }
+  /* sheet */
+  .overlay { position:fixed; inset:0; background:rgba(28,25,23,.45); display:flex; align-items:flex-end; justify-content:center; z-index:50; animation:fade .2s; }
+  .sheet { background:var(--surface); width:100%; max-width:600px; max-height:90vh; border-radius:28px 28px 0 0; display:flex; flex-direction:column; padding-top:8px; padding-bottom:calc(16px + env(safe-area-inset-bottom)); animation:up .25s ease-out; }
+  @media (min-width:700px){ .overlay{ align-items:center; } .sheet{ border-radius:28px; } }
+  @keyframes up { from { transform:translateY(40px); opacity:0; } }
+  @keyframes fade { from { opacity:0; } }
+  .handle { width:44px; height:5px; border-radius:3px; background:var(--border2); margin:0 auto 8px; }
+  .sh-head { display:flex; align-items:center; padding:0 20px 8px; }
+  .sh-head h2 { flex:1; font-family:var(--display); font-size:22px; font-weight:600; }
+  .sh-body { overflow-y:auto; padding:0 20px 8px; }
+  .sh-foot { padding:12px 20px 0; display:flex; gap:10px; }
+  .label { font-size:13px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin:16px 0 10px; }
+  .hint { font-size:13px; color:var(--muted); margin:-4px 0 10px; }
+  .grid { display:flex; flex-wrap:wrap; gap:8px; }
+  .pbtn { min-height:44px; padding:0 14px; border-radius:999px; border:1.5px solid var(--border); background:var(--card); font-weight:700; font-size:15px; display:inline-flex; align-items:center; gap:6px; }
+  .pbtn.sel { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .pbtn.selr { background:var(--error); border-color:var(--error); color:#fff; }
+  .pbtn:disabled { background:var(--tertiary); border-style:dashed; color:var(--muted); cursor:default; }
+  .pbtn .b { background:var(--brand-soft); color:var(--on-brand-soft); border-radius:999px; padding:2px 8px; font-size:12px; font-weight:800; }
+  .opt { display:flex; align-items:center; gap:10px; min-height:52px; padding:0 14px; border-radius:16px; border:1.5px solid var(--border); background:var(--card); width:100%; font-weight:700; font-size:15px; text-align:left; margin-bottom:8px; }
+  .opt.sel { border-color:var(--brand); background:var(--brand-soft); }
+  .opt.selr { border-color:var(--error); background:var(--error-soft); }
+  .opt i { font-size:22px; }
+  .stepper { display:flex; align-items:center; justify-content:space-between; background:var(--tertiary); border-radius:20px; padding:8px; }
+  .stepper button { width:56px; height:56px; border-radius:16px; background:var(--card); font-size:26px; }
+  .stepper b { font-family:var(--display); font-size:40px; }
+  .quick { display:flex; gap:8px; margin-top:10px; }
+  .quick button { flex:1; height:44px; border-radius:14px; border:1.5px solid var(--border); background:var(--card); font-family:var(--display); font-weight:700; font-size:18px; }
+  .quick button.sel { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .chiprow { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  .warn { display:flex; gap:10px; background:var(--warning); color:var(--on-warning); border-radius:16px; padding:14px; font-weight:700; font-size:14px; line-height:20px; }
+  .share-card { background:var(--surface); border:1px solid var(--border); border-radius:24px; overflow:hidden; padding-bottom:12px; }
+  .share-head { background:var(--brand2); color:#fff; padding:16px; display:flex; gap:12px; align-items:center; }
+  .share-head b { font-family:var(--display); font-size:22px; display:block; }
+  .srow { display:flex; align-items:center; gap:10px; padding:0 12px; height:40px; margin:0 4px; border-radius:10px; }
+  .srow:nth-child(even) { background:var(--tertiary); }
+  .rk { width:26px; height:26px; border-radius:13px; background:var(--tertiary); display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:700; font-size:13px; flex-shrink:0; }
+  .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:var(--inverse); color:var(--on-inverse); padding:14px 18px; border-radius:16px; font-weight:700; z-index:100; display:flex; gap:10px; align-items:center; max-width:90vw; animation:up .2s; }
+  .toast.err { background:var(--error); }
+  .spinner { width:36px; height:36px; border:4px solid var(--brand-soft); border-top-color:var(--brand); border-radius:50%; animation:spin 1s linear infinite; margin:48px auto; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="tabs" id="tabs"></nav>
+<script>
+const API = '/api';
+const S = { tab:'multas', finesView:'pending', compView:'ranking', plView:'players', seasonId:null, month:null, seasons:[] };
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n) => Number.isInteger(n) ? String(n) : Number(n).toFixed(2).replace('.', ',');
+const eur = (n) => fmt(n) + ' €';
+const shortDate = (iso) => { const d = new Date(iso); return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0,3).toLowerCase(); };
+const monthLabel = (m, short) => { const [y, mm] = m.split('-').map(Number); const n = MONTHS[mm-1]; return short ? `${n.slice(0,3)} ${String(y).slice(2)}` : `${n} ${y}`; };
+const initials = (n) => n.split(' ').filter(Boolean).slice(0,2).map(s => s[0].toUpperCase()).join('');
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch(API + path, { method, headers:{'Content-Type':'application/json'}, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!res.ok) { let msg = 'Algo salió mal'; try { const j = await res.json(); if (typeof j.detail === 'string') msg = j.detail; } catch {} throw new Error(msg); }
+  return res.json();
+}
+function qs() { const a = []; if (S.seasonId) a.push('season_id=' + S.seasonId); if (S.month) a.push('month=' + S.month); return a.join('&'); }
+
+function toast(text, kind = 'ok') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (kind === 'err' ? ' err' : '');
+  t.innerHTML = `<i class="mdi mdi-${kind === 'ok' ? 'check-circle' : 'alert-circle'}"></i>${esc(text)}`;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+async function run(fn, okMsg) { try { const r = await fn(); if (okMsg) toast(okMsg); return r; } catch (e) { toast(e.message, 'err'); throw e; } }
+
+/* ---------- Sheet ---------- */
+function openSheet(title, body, foot, mount) {
+  closeSheet();
+  const o = document.createElement('div'); o.className = 'overlay'; o.id = 'overlay';
+  o.innerHTML = `<div class="sheet" data-testid="sheet"><div class="handle"></div><div class="sh-head"><h2>${esc(title)}</h2><button class="round ghost" data-testid="sheet-close" onclick="closeSheet()"><i class="mdi mdi-close"></i></button></div><div class="sh-body" id="shBody">${body}</div>${foot ? `<div class="sh-foot" id="shFoot">${foot}</div>` : ''}</div>`;
+  o.addEventListener('click', (e) => { if (e.target === o) closeSheet(); });
+  document.body.appendChild(o); if (mount) mount();
+}
+function closeSheet() { $('overlay')?.remove(); }
+function confirmSheet(title, msg, label, onOk) {
+  openSheet(title, `<p style="font-size:15px;line-height:22px;color:#44403C">${esc(msg)}</p>`,
+    `<button class="btn ghost" onclick="closeSheet()" data-testid="confirm-cancel">Cancelar</button><button class="btn danger" id="cfOk" data-testid="confirm-accept">${esc(label)}</button>`,
+    () => $('cfOk').onclick = async () => { await onOk(); closeSheet(); });
+}
+
+/* ---------- Layout ---------- */
+function renderTabs() {
+  const t = [['multas','cash-multiple','Multas'],['comp','trophy','Competición'],['plantilla','account-group','Plantilla']];
+  $('tabs').innerHTML = t.map(([k, ic, l]) => `<button class="${S.tab === k ? 'on' : ''}" data-testid="tab-${k}" onclick="go('${k}')"><i class="mdi mdi-${ic}${S.tab === k ? '' : '-outline'}"></i>${l}</button>`).join('')
+    .replace('mdi-cash-multiple-outline', 'mdi-cash');
+}
+function go(tab) { S.tab = tab; render(); }
+function header(title, sub, share) {
+  return `<header><div class="grow"><h1>${title}</h1><p>${sub}</p></div>${share ? `<button class="hbtn" data-testid="share-button" onclick="openShare()"><i class="mdi mdi-share-variant"></i></button>` : ''}</header>`;
+}
+function seg(options, value, fn) {
+  return `<div class="seg">${options.map(([k, l]) => `<button class="${k === value ? 'on' : ''}" data-testid="seg-${k}" onclick="${fn}('${k}')">${l}</button>`).join('')}</div>`;
+}
+function emptyState(icon, title, sub) { return `<div class="empty"><div class="ic"><i class="mdi mdi-${icon}"></i></div><h3>${esc(title)}</h3>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`; }
+const spinner = '<div class="spinner"></div>';
+
+function currentSeason() { if (S.seasonId === 'all') return null; return S.seasons.find(s => S.seasonId ? s.id === S.seasonId : s.active); }
+function periodLabel() { const base = S.seasonId === 'all' ? 'Todas las temporadas' : (currentSeason()?.name ?? 'Temporada'); return S.month ? `${base} · ${monthLabel(S.month)}` : base; }
+function periodBar() {
+  const cur = currentSeason();
+  const months = S.seasonId === 'all' ? [...new Set(S.seasons.flatMap(s => s.months))].sort().reverse() : (cur?.months ?? []);
+  return `<div class="period"><button class="chip dark" data-testid="period-season" onclick="pickSeason()"><i class="mdi mdi-calendar-star"></i>${esc(S.seasonId === 'all' ? 'Todas' : (cur?.name ?? 'Temporada'))}<i class="mdi mdi-chevron-down"></i></button>
+    <button class="chip ${!S.month ? 'sel' : ''}" data-testid="period-month-all" onclick="setMonth(null)">Todo</button>
+    ${months.map(m => `<button class="chip ${S.month === m ? 'sel' : ''}" data-testid="period-month-${m}" onclick="setMonth('${m}')">${monthLabel(m, true)}</button>`).join('')}</div>`;
+}
+function setMonth(m) { S.month = m; render(); }
+function pickSeason() {
+  const cur = currentSeason();
+  const body = S.seasons.map(s => `<button class="opt ${cur?.id === s.id ? 'sel' : ''}" data-testid="season-option-${s.id}" onclick="setSeason(${s.active ? 'null' : `'${s.id}'`})"><i class="mdi mdi-${cur?.id === s.id ? 'radiobox-marked' : 'radiobox-blank'}"></i><span class="grow">${esc(s.name)}</span>${s.active ? '<span class="badge">Actual</span>' : ''}</button>`).join('')
+    + `<button class="opt ${S.seasonId === 'all' ? 'sel' : ''}" data-testid="season-option-all" onclick="setSeason('all')"><i class="mdi mdi-${S.seasonId === 'all' ? 'radiobox-marked' : 'radiobox-blank'}"></i><span class="grow">Todas las temporadas</span></button>`
+    + `<p class="hint" style="margin-top:12px">Para empezar una temporada nueva de cero, ve a Plantilla → Temporadas.</p>`;
+  openSheet('Ver temporada', body);
+}
+function setSeason(id) { S.seasonId = id; S.month = null; closeSheet(); render(); }
+
+async function render() {
+  renderTabs();
+  window.scrollTo(0, 0);
+  try { S.seasons = await api('/seasons'); } catch {}
+  if (S.tab === 'multas') return renderMultas();
+  if (S.tab === 'comp') return renderComp();
+  return renderPlantilla();
+}
+
+/* ---------- Multas ---------- */
+function setFinesView(v) { S.finesView = v; renderMultas(); }
+async function renderMultas() {
+  const app = $('app');
+  app.innerHTML = header('Multas', 'Caja del vestuario', true) + periodBar() + `<div id="bote"></div>` + seg([['pending','Pendientes'],['paid','Pagadas'],['players','Por jugador']], S.finesView, 'setFinesView') + `<div id="fl">${spinner}</div>`
+    + `<button class="fab danger" data-testid="add-fine-fab" onclick="addFine()"><i class="mdi mdi-plus"></i>Multar</button>`;
+  try {
+    const sum = await api('/fines/summary?' + qs());
+    $('bote').innerHTML = `<div class="bote-row"><div class="bote" data-testid="bote-card"><small>Bote recaudado</small><b data-testid="bote-collected">${eur(sum.collected)}</b><span style="font-size:13px">${plural(sum.count_paid, 'multa pagada', 'multas pagadas')}</span></div>
+      <div class="pend"><i class="mdi mdi-clock-alert-outline" style="font-size:22px"></i><b data-testid="bote-pending">${eur(sum.pending)}</b><small style="text-transform:none;letter-spacing:0">por cobrar (${sum.count_pending})</small></div></div>`;
+    if (S.finesView === 'players') {
+      $('fl').innerHTML = sum.by_player.length ? `<table><tr><th>Jugador</th><th class="c">Nº</th><th class="r">Debe</th><th class="r">Pagado</th></tr>${sum.by_player.map(r => `<tr><td>${esc(r.name)}</td><td class="c">${r.count}</td><td class="r" style="color:${r.pending ? 'var(--error)' : 'var(--muted)'}">${eur(r.pending)}</td><td class="r" style="color:${r.paid ? 'var(--brand2)' : 'var(--muted)'}">${eur(r.paid)}</td></tr>`).join('')}</table>`
+        : emptyState('account-group-outline', 'No hay jugadores', 'Añádelos en la pestaña Plantilla');
+      return;
+    }
+    const fines = await api(`/fines?status=${S.finesView}&` + qs());
+    if (!fines.length) { $('fl').innerHTML = S.finesView === 'pending' ? emptyState('emoticon-cool-outline', 'No hay multas pendientes', '¡Qué equipo tan disciplinado!') : emptyState('piggy-bank-outline', 'Aún no se ha pagado ninguna multa'); return; }
+    $('fl').innerHTML = `<div class="list">${fines.map(f => `<div class="card" data-testid="fine-${f.id}"><div class="avatar ${f.paid ? '' : 'err'}">${esc(initials(f.player_name))}</div>
+      <div class="grow"><div class="t">${esc(f.player_name)}</div><div class="s">${esc(f.reason)} · ${shortDate(f.paid && f.paid_at ? f.paid_at : f.created_at)}</div></div>
+      <span class="amount" style="color:${f.paid ? 'var(--brand2)' : 'var(--error)'}">${eur(f.amount)}</span>
+      <button class="round ${f.paid ? 'ghost' : 'ok'}" title="${f.paid ? 'Deshacer' : 'Marcar pagada'}" data-testid="fine-toggle-${f.id}" onclick="togglePaid('${f.id}', ${!f.paid}, '${esc(f.player_name).replace(/'/g, "\\'")}', ${f.amount})"><i class="mdi mdi-${f.paid ? 'undo-variant' : 'check-bold'}"></i></button>
+      <button class="round plain" data-testid="fine-delete-${f.id}" onclick="delFine('${f.id}')"><i class="mdi mdi-trash-can-outline"></i></button></div>`).join('')}</div>`;
+  } catch (e) { $('fl').innerHTML = emptyState('alert-circle-outline', 'Error al cargar las multas', e.message); }
+}
+async function togglePaid(id, paid, name, amount) { await run(() => api(`/fines/${id}`, 'PATCH', { paid }), paid ? `${name} ha pagado ${eur(amount)}` : 'Multa vuelta a pendiente'); renderMultas(); }
+function delFine(id) { confirmSheet('Eliminar multa', '¿Seguro que quieres eliminar esta multa?', 'Eliminar', async () => { await run(() => api(`/fines/${id}`, 'DELETE'), 'Multa eliminada'); renderMultas(); }); }
+
+async function addFine() {
+  const [players, types] = await Promise.all([api('/players'), api('/fine-types')]);
+  const st = { players: [], type: null };
+  const draw = () => {
+    const t = types.find(x => x.id === st.type);
+    $('shBody').innerHTML = `<div class="label">1 · Jugador (puedes elegir varios)</div>${players.length ? `<div class="grid">${players.map(p => `<button class="pbtn ${st.players.includes(p.id) ? 'selr' : ''}" data-testid="fine-player-${p.id}" data-p="${p.id}">${esc(p.name)}</button>`).join('')}</div>` : '<p class="hint">Primero añade jugadores en Plantilla.</p>'}
+      <div class="label">2 · Infracción</div>${types.length ? types.map(x => `<button class="opt ${st.type === x.id ? 'selr' : ''}" data-testid="fine-type-${x.id}" data-t="${x.id}"><i class="mdi mdi-${st.type === x.id ? 'radiobox-marked' : 'radiobox-blank'}" style="color:${st.type === x.id ? 'var(--error)' : 'var(--border2)'}"></i><span class="grow">${esc(x.name)}</span><b class="amount" style="font-size:17px">${eur(x.amount)}</b></button>`).join('') : '<p class="hint">Define las multas base en Plantilla → Multas base.</p>'}`;
+    $('shBody').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const id = b.dataset.p; st.players = st.players.includes(id) ? st.players.filter(x => x !== id) : [...st.players, id]; draw(); });
+    $('shBody').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { st.type = b.dataset.t; draw(); });
+    const ok = st.players.length && st.type;
+    $('shFoot').innerHTML = `<button class="btn danger" data-testid="add-fine-save" ${ok ? '' : 'disabled'} id="fSave">${ok ? `Guardar · ${eur(t.amount * st.players.length)}` : 'Elige jugador e infracción'}</button>`;
+    $('fSave').onclick = async () => {
+      $('fSave').disabled = true;
+      try { for (const pid of st.players) await api('/fines', 'POST', { player_id: pid, fine_type_id: st.type }); toast(st.players.length > 1 ? `${st.players.length} multas guardadas` : `Multa guardada: ${t.name}`); st.players = []; st.type = null; draw(); renderMultas(); }
+      catch (e) { toast(e.message, 'err'); draw(); }
+    };
+  };
+  openSheet('Nueva multa', '', ' ', draw);
+}
+
+/* ---------- Competición ---------- */
+function setCompView(v) { S.compView = v; renderComp(); }
+async function renderComp() {
+  const app = $('app');
+  app.innerHTML = header('Competición', 'Media = puntos ÷ tareas jugadas', true) + periodBar() + seg([['ranking','Clasificación'],['tasks','Tareas']], S.compView, 'setCompView') + `<div id="cl">${spinner}</div>`
+    + (S.compView === 'ranking' ? `<button class="fab" data-testid="add-points-fab" onclick="addPoints()"><i class="mdi mdi-plus"></i>Puntos</button>` : `<button class="fab" data-testid="add-task-fab" onclick="taskSheet()"><i class="mdi mdi-whistle"></i>Nueva tarea</button>`);
+  try {
+    if (S.compView === 'ranking') {
+      const r = await api('/ranking?' + qs());
+      if (!r.total_tasks || !r.rows.length) { $('cl').innerHTML = r.rows.length ? emptyState('whistle-outline', 'No hay puntos todavía. ¡A entrenar!', 'Crea una tarea y empieza a sumar puntos') : emptyState('whistle-outline', 'No hay jugadores', 'Añádelos en la pestaña Plantilla'); return; }
+      const medal = ['var(--gold)', 'var(--silver)', 'var(--bronze)'];
+      const pod = (i) => { const x = r.rows[i]; if (!x) return '<div style="flex:1"></div>'; return `<div class="pod ${i === 0 ? 'first' : ''}" data-testid="podium-${i+1}"><div class="medal" style="background:${medal[i]}">${i+1}</div><div class="avatar" style="${i === 0 ? 'width:56px;height:56px;border-radius:28px;font-size:22px' : ''}">${esc(initials(x.name))}</div><div class="n">${esc(x.name)}</div><div class="a">${fmt(x.average)}</div><div class="m">${fmt(x.points)} pts · ${x.tasks} t.</div></div>`; };
+      $('cl').innerHTML = `<div class="meta">${plural(r.total_tasks, 'tarea realizada', 'tareas realizadas')}</div><div class="podium">${pod(1)}${pod(0)}${pod(2)}</div>
+        <table><tr><th>#</th><th>Jugador</th><th class="c">Pts</th><th class="c">Tareas</th><th class="r">Media</th></tr>${r.rows.map((x, i) => `<tr data-testid="ranking-row-${x.player_id}"><td style="color:var(--muted);font-family:var(--display)">${i+1}</td><td>${esc(x.name)}${x.missed ? `<div style="font-size:11px;color:var(--error)">${x.missed} sin participar</div>` : ''}</td><td class="c">${fmt(x.points)}</td><td class="c">${x.tasks}</td><td class="r avg">${fmt(x.average)}</td></tr>`).join('')}</table>`;
+    } else {
+      const tasks = await api('/tasks?' + qs());
+      window._tasks = tasks;
+      $('cl').innerHTML = tasks.length ? `<div class="list">${tasks.map(t => `<div class="card click" data-testid="task-${t.id}" onclick="taskSheet('${t.id}')"><div class="avatar" style="border-radius:14px"><i class="mdi mdi-soccer-field" style="font-size:22px"></i></div><div class="grow"><div class="t">${esc(t.name)}</div><div class="s">${shortDate(t.created_at)} · ${t.participants} jugaron${t.absent_player_ids.length ? ` · ${t.absent_player_ids.length} no` : ''}</div></div><span class="avg" style="font-size:16px">${fmt(t.total_points)} pts</span><i class="mdi mdi-chevron-right" style="font-size:22px;color:var(--muted)"></i></div>`).join('')}</div>`
+        : emptyState('whistle-outline', 'Aún no hay tareas', 'Crea la primera tarea del entrenamiento');
+    }
+  } catch (e) { $('cl').innerHTML = emptyState('alert-circle-outline', 'Error al cargar', e.message); }
+}
+
+async function addPoints() {
+  const players = await api('/players');
+  let tasks = await api('/tasks');
+  const st = { task: tasks[0]?.id, player: null, pts: 1, newTask: null, totals: {} };
+  const loadTotals = async () => { st.totals = {}; if (!st.task) return; (await api('/points?task_id=' + st.task)).forEach(p => st.totals[p.player_id] = (st.totals[p.player_id] || 0) + p.points); };
+  const draw = () => {
+    const task = tasks.find(t => t.id === st.task);
+    const player = players.find(p => p.id === st.player);
+    $('shBody').innerHTML = `<div class="label">1 · Tarea</div><div class="chiprow"><button class="chip new" data-testid="points-new-task" id="ntBtn"><i class="mdi mdi-plus"></i>Nueva</button>${tasks.map(t => `<button class="chip ${t.id === st.task ? 'dark' : ''}" data-testid="points-task-${t.id}" data-tk="${t.id}">${esc(t.name)}</button>`).join('')}</div>
+      ${st.newTask !== null ? `<div style="display:flex;gap:8px;margin-top:10px"><input class="input" id="ntIn" placeholder="Ej. Rondo 4x4" data-testid="points-new-task-input" value="${esc(st.newTask)}" /><button class="sq" id="ntSave" data-testid="points-new-task-save"><i class="mdi mdi-check"></i></button></div>` : ''}
+      ${!tasks.length && st.newTask === null ? '<p class="hint" style="margin-top:8px">Crea una tarea con «Nueva» para empezar.</p>' : ''}
+      ${task ? `<div class="label">2 · Jugador</div>${task.absent_player_ids.length ? '<p class="hint">Los jugadores en gris no participaron (edítalo en Tareas).</p>' : ''}
+        <div class="grid">${players.map(p => `<button class="pbtn ${p.id === st.player ? 'sel' : ''}" data-testid="points-player-${p.id}" data-pl="${p.id}" ${task.absent_player_ids.includes(p.id) ? 'disabled' : ''}>${esc(p.name)}${st.totals[p.id] ? `<span class="b">${fmt(st.totals[p.id])}</span>` : ''}</button>`).join('')}</div>
+        <div class="label">3 · Puntos</div><div class="stepper"><button id="dec" data-testid="points-dec"><i class="mdi mdi-minus"></i></button><b data-testid="points-value">${fmt(st.pts)}</b><button id="inc" data-testid="points-inc"><i class="mdi mdi-plus"></i></button></div>
+        <div class="quick">${[1,2,3,5,10].map(n => `<button class="${st.pts === n ? 'sel' : ''}" data-q="${n}">${n}</button>`).join('')}</div>` : ''}`;
+    const b = $('shBody');
+    $('ntBtn').onclick = () => { st.newTask = st.newTask === null ? '' : null; draw(); $('ntIn')?.focus(); };
+    if ($('ntIn')) {
+      const save = async () => { const name = $('ntIn').value.trim(); if (!name) return; const t = await run(() => api('/tasks', 'POST', { name, absent_player_ids: [] }), 'Tarea creada'); tasks = await api('/tasks'); st.task = t.id; st.newTask = null; await loadTotals(); draw(); };
+      $('ntSave').onclick = save; $('ntIn').onkeydown = (e) => { if (e.key === 'Enter') save(); };
+      $('ntIn').oninput = (e) => st.newTask = e.target.value;
+    }
+    b.querySelectorAll('[data-tk]').forEach(x => x.onclick = async () => { st.task = x.dataset.tk; st.player = null; await loadTotals(); draw(); });
+    b.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { st.player = x.dataset.pl; draw(); });
+    b.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { st.pts = Number(x.dataset.q); draw(); });
+    if ($('dec')) { $('dec').onclick = () => { st.pts = Math.max(1, st.pts - 1); draw(); }; $('inc').onclick = () => { st.pts = Math.min(1000, st.pts + 1); draw(); }; }
+    $('shFoot').innerHTML = `<button class="btn" id="pSave" data-testid="add-points-save" ${task && player ? '' : 'disabled'}>${player ? `Guardar +${fmt(st.pts)} a ${esc(player.name)}` : 'Elige un jugador'}</button>`;
+    $('pSave').onclick = async () => { $('pSave').disabled = true; try { await api('/points', 'POST', { player_id: st.player, task_id: st.task, points: st.pts }); toast(`${player.name} +${fmt(st.pts)} pts`); st.player = null; st.pts = 1; await loadTotals(); draw(); renderComp(); } catch (e) { toast(e.message, 'err'); draw(); } };
+  };
+  await loadTotals();
+  openSheet('Sumar puntos', '', ' ', draw);
+}
+
+async function taskSheet(id) {
+  const players = await api('/players');
+  const task = id ? (window._tasks || []).find(t => t.id === id) : null;
+  const st = { name: task?.name ?? '', absent: [...(task?.absent_player_ids ?? [])], points: id ? await api('/points?task_id=' + id) : [] };
+  const draw = () => {
+    $('shBody').innerHTML = `<div class="label">Nombre de la tarea</div><input class="input" id="tName" data-testid="task-name-input" placeholder="Ej. Partidillo 7x7" value="${esc(st.name)}" />
+      <div class="label">¿Quién NO participó?</div><p class="hint">Marca a los que no jugaron para que no les cuente en la media. Si ya tenían puntos en esta tarea, se borrarán.</p>
+      <div class="grid">${players.map(p => `<button class="pbtn ${st.absent.includes(p.id) ? 'selr' : ''}" data-testid="task-absent-${p.id}" data-ab="${p.id}">${esc(p.name)}</button>`).join('')}</div>
+      ${st.points.length ? `<div class="label">Puntos de esta tarea</div>${st.points.map(p => `<div class="card" style="padding:4px 4px 4px 14px;margin-bottom:6px;border-radius:14px"><span class="grow" style="font-weight:700">${esc(p.player_name)}</span><span class="avg" style="font-size:16px">+${fmt(p.points)}</span><button class="round plain" data-testid="task-point-delete-${p.id}" data-pd="${p.id}"><i class="mdi mdi-close-circle"></i></button></div>`).join('')}` : ''}`;
+    $('tName').oninput = (e) => { st.name = e.target.value; $('tSave').disabled = !st.name.trim(); };
+    $('shBody').querySelectorAll('[data-ab]').forEach(x => x.onclick = () => { const i = x.dataset.ab; st.absent = st.absent.includes(i) ? st.absent.filter(a => a !== i) : [...st.absent, i]; draw(); });
+    $('shBody').querySelectorAll('[data-pd]').forEach(x => x.onclick = async () => { await run(() => api('/points/' + x.dataset.pd, 'DELETE'), 'Puntos eliminados'); st.points = st.points.filter(p => p.id !== x.dataset.pd); draw(); renderComp(); });
+  };
+  const foot = `${task ? `<button class="round" style="width:52px;height:52px;border-radius:26px;background:var(--error-soft);color:var(--error);font-size:22px" data-testid="task-delete" id="tDel"><i class="mdi mdi-trash-can-outline"></i></button>` : ''}<button class="btn" id="tSave" data-testid="task-save" ${st.name ? '' : 'disabled'}>Guardar tarea</button>`;
+  openSheet(task ? 'Editar tarea' : 'Nueva tarea', '', foot, () => {
+    draw();
+    $('tSave').onclick = async () => { const body = { name: st.name.trim(), absent_player_ids: st.absent }; await run(() => task ? api('/tasks/' + task.id, 'PUT', body) : api('/tasks', 'POST', body), task ? 'Tarea actualizada' : 'Tarea creada'); closeSheet(); renderComp(); };
+    if ($('tDel')) $('tDel').onclick = () => confirmSheet('Eliminar tarea', `Se eliminará "${task.name}" y todos sus puntos.`, 'Eliminar', async () => { await run(() => api('/tasks/' + task.id, 'DELETE'), 'Tarea eliminada'); renderComp(); });
+  });
+}
+
+/* ---------- Plantilla ---------- */
+function setPlView(v) { S.plView = v; renderPlantilla(); }
+async function renderPlantilla() {
+  $('app').innerHTML = header('Plantilla', 'Jugadores y multas base', false) + seg([['players','Jugadores'],['types','Multas base'],['seasons','Temporadas']], S.plView, 'setPlView') + `<div id="pl">${spinner}</div>`;
+  const el = $('pl');
+  try {
+    if (S.plView === 'players') {
+      const ps = await api('/players');
+      el.innerHTML = `<div class="addrow"><input class="input" id="pName" placeholder="Nombre del jugador" data-testid="player-name-input" /><button class="sq" id="pAdd" data-testid="player-add"><i class="mdi mdi-plus"></i></button></div>
+        ${ps.length ? `<div class="meta">${ps.length} jugadores</div><div class="list">${ps.map(p => `<div class="card click" data-testid="player-${p.id}" data-ed="${p.id}"><div class="avatar">${esc(initials(p.name))}</div><div class="grow t">${esc(p.name)}</div>${p.number != null ? `<span class="amount" style="color:var(--muted);font-size:16px">#${p.number}</span>` : ''}<button class="round plain" data-testid="player-delete-${p.id}" data-del="${p.id}"><i class="mdi mdi-trash-can-outline"></i></button></div>`).join('')}</div>`
+          : emptyState('account-plus-outline', 'No hay jugadores en la plantilla', 'Escribe un nombre arriba y pulsa +')}`;
+      const add = async () => { const name = $('pName').value.trim(); if (!name) return; await run(() => api('/players', 'POST', { name }), `${name} añadido`); renderPlantilla(); setTimeout(() => $('pName')?.focus(), 50); };
+      $('pAdd').onclick = add; $('pName').onkeydown = (e) => { if (e.key === 'Enter') add(); };
+      el.querySelectorAll('[data-del]').forEach(b => b.onclick = (e) => { e.stopPropagation(); const p = ps.find(x => x.id === b.dataset.del); confirmSheet('Eliminar jugador', `Se eliminará a ${p.name} junto con sus puntos y multas pendientes. Las multas ya pagadas se quedan en el bote.`, 'Eliminar', async () => { await run(() => api('/players/' + p.id, 'DELETE'), 'Jugador eliminado'); renderPlantilla(); }); });
+      el.querySelectorAll('[data-ed]').forEach(c => c.onclick = () => { const p = ps.find(x => x.id === c.dataset.ed);
+        openSheet('Editar jugador', `<div class="label">Nombre</div><input class="input" id="eName" value="${esc(p.name)}" data-testid="edit-player-name" /><div class="label">Dorsal (opcional)</div><input class="input" id="eNum" inputmode="numeric" maxlength="3" placeholder="Ej. 10" value="${p.number ?? ''}" data-testid="edit-player-number" />`,
+          `<button class="btn" id="eSave" data-testid="edit-player-save">Guardar</button>`, () => $('eSave').onclick = async () => { const name = $('eName').value.trim(); if (!name) return; const n = $('eNum').value.replace(/\D/g, ''); await run(() => api('/players/' + p.id, 'PUT', { name, number: n ? parseInt(n, 10) : null }), 'Jugador actualizado'); closeSheet(); renderPlantilla(); }); });
+    } else if (S.plView === 'types') {
+      const ts = await api('/fine-types');
+      el.innerHTML = `<div class="addrow"><input class="input" id="tN" placeholder="Infracción" data-testid="fine-type-name-input" /><input class="input" id="tA" placeholder="€" inputmode="decimal" style="width:80px;text-align:center" data-testid="fine-type-amount-input" /><button class="sq" id="tAdd" data-testid="fine-type-add"><i class="mdi mdi-plus"></i></button></div>
+        ${ts.length ? `<div class="list">${ts.map(t => `<div class="card click" data-testid="fine-type-${t.id}" data-ed="${t.id}"><div class="avatar err" style="border-radius:12px"><i class="mdi mdi-gavel"></i></div><div class="grow t">${esc(t.name)}</div><span class="amount" style="font-size:17px">${eur(t.amount)}</span><button class="round plain" data-testid="fine-type-delete-${t.id}" data-del="${t.id}"><i class="mdi mdi-trash-can-outline"></i></button></div>`).join('')}</div>` : emptyState('gavel', 'Sin multas base', 'Define infracciones e importes')}`;
+      const amt = (v) => parseFloat(String(v).replace(',', '.'));
+      $('tAdd').onclick = async () => { const name = $('tN').value.trim(), a = amt($('tA').value); if (!name || !(a > 0)) return toast('Escribe la infracción y un importe', 'err'); await run(() => api('/fine-types', 'POST', { name, amount: a }), 'Multa base añadida'); renderPlantilla(); };
+      el.querySelectorAll('[data-del]').forEach(b => b.onclick = (e) => { e.stopPropagation(); const t = ts.find(x => x.id === b.dataset.del); confirmSheet('Eliminar multa base', `¿Eliminar "${t.name}"? Las multas ya puestas se mantienen.`, 'Eliminar', async () => { await run(() => api('/fine-types/' + t.id, 'DELETE'), 'Multa base eliminada'); renderPlantilla(); }); });
+      el.querySelectorAll('[data-ed]').forEach(c => c.onclick = () => { const t = ts.find(x => x.id === c.dataset.ed);
+        openSheet('Editar multa base', `<div class="label">Infracción</div><input class="input" id="eN" value="${esc(t.name)}" /><div class="label">Importe (€)</div><input class="input" id="eA" inputmode="decimal" value="${String(t.amount).replace('.', ',')}" />`,
+          `<button class="btn" id="eSave">Guardar</button>`, () => $('eSave').onclick = async () => { const name = $('eN').value.trim(), a = amt($('eA').value); if (!name || !(a > 0)) return; await run(() => api('/fine-types/' + t.id, 'PUT', { name, amount: a }), 'Multa base actualizada'); closeSheet(); renderPlantilla(); }); });
+    } else {
+      const ss = S.seasons;
+      el.innerHTML = `<div style="padding:0 16px 8px"><button class="btn dark" id="sNew" data-testid="season-new"><i class="mdi mdi-restart"></i>Empezar nueva temporada</button><p class="hint" style="margin-top:10px">Las temporadas anteriores se guardan y puedes consultarlas desde Multas y Competición.</p></div>
+        <div class="list">${ss.map(s => `<div class="card click" data-testid="season-${s.id}" data-ed="${s.id}"><div class="avatar" style="border-radius:12px;${s.active ? '' : 'background:var(--tertiary);color:var(--muted)'}"><i class="mdi mdi-calendar-star"></i></div><div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${shortDate(s.created_at)}${s.ended_at ? ' – ' + shortDate(s.ended_at) : ' – hoy'} · ${plural(s.tasks_count, 'tarea', 'tareas')} · ${plural(s.fines_count, 'multa', 'multas')}</div></div>
+          ${s.active ? '<span class="badge">Actual</span>' : `${!s.tasks_count && !s.fines_count ? `<button class="round plain" data-del="${s.id}" data-testid="season-delete-${s.id}"><i class="mdi mdi-trash-can-outline"></i></button>` : ''}<button class="link" data-re="${s.id}" data-testid="season-reopen-${s.id}">Reabrir</button>`}</div>`).join('')}</div>`;
+      $('sNew').onclick = () => openSheet('Nueva temporada', `<div class="warn"><i class="mdi mdi-information-outline" style="font-size:22px"></i><span>La clasificación y el bote empiezan de cero. Los jugadores y las multas base se mantienen, y la temporada anterior queda guardada para consultarla.</span></div><div class="label">Nombre</div><input class="input" id="sName" value="Temporada ${ss.length + 1}" data-testid="new-season-name" />`,
+        `<button class="btn danger" id="sOk" data-testid="new-season-confirm">Empezar de cero</button>`, () => $('sOk').onclick = async () => { const name = $('sName').value.trim(); if (!name) return; await run(() => api('/seasons', 'POST', { name }), `${name} empezada`); S.seasonId = null; S.month = null; closeSheet(); render(); });
+      el.querySelectorAll('[data-del]').forEach(b => b.onclick = async (e) => { e.stopPropagation(); await run(() => api('/seasons/' + b.dataset.del, 'DELETE'), 'Temporada eliminada'); render(); });
+      el.querySelectorAll('[data-re]').forEach(b => b.onclick = (e) => { e.stopPropagation(); const s = ss.find(x => x.id === b.dataset.re); confirmSheet('Reabrir temporada', `"${s.name}" pasará a ser la temporada actual. Las nuevas multas y tareas se guardarán en ella.`, 'Reabrir', async () => { await run(() => api(`/seasons/${s.id}/activate`, 'POST'), `${s.name} es ahora la temporada actual`); S.seasonId = null; S.month = null; render(); }); });
+      el.querySelectorAll('[data-ed]').forEach(c => c.onclick = () => { const s = ss.find(x => x.id === c.dataset.ed);
+        openSheet('Renombrar temporada', `<div class="label">Nombre</div><input class="input" id="rName" value="${esc(s.name)}" />`, `<button class="btn" id="rOk">Guardar</button>`, () => $('rOk').onclick = async () => { const name = $('rName').value.trim(); if (!name) return; await run(() => api('/seasons/' + s.id, 'PUT', { name }), 'Temporada actualizada'); closeSheet(); render(); }); });
+    }
+  } catch (e) { el.innerHTML = emptyState('alert-circle-outline', 'Error al cargar', e.message); }
+}
+
+/* ---------- Compartir ---------- */
+async function openShare() {
+  const [r, sum] = await Promise.all([api('/ranking?' + qs()), api('/fines/summary?' + qs())]);
+  const rows = r.rows.slice(0, 10), label = periodLabel();
+  const medal = ['var(--gold)', 'var(--silver)', 'var(--bronze)'];
+  const text = `⚽ *El Vestuario* · ${label}\n\n💰 Bote: ${eur(sum.collected)}  ·  Por cobrar: ${eur(sum.pending)}\n\n🏆 *Clasificación* (${plural(r.total_tasks, 'tarea', 'tareas')})\n`
+    + (r.total_tasks ? rows.map((x, i) => `${i < 3 ? ['🥇','🥈','🥉'][i] : (i + 1) + '.'} ${x.name} — ${fmt(x.average)} (${fmt(x.points)} pts / ${x.tasks} t.)`).join('\n') : 'Aún no hay puntos');
+  openSheet('Compartir con el equipo', `<div class="share-card" data-testid="share-card"><div class="share-head"><i class="mdi mdi-soccer" style="font-size:26px"></i><div><b>El Vestuario</b><span style="font-size:13px;font-weight:700">${esc(label)}</span></div></div>
+    <div class="bote-row" style="padding:12px"><div class="bote" style="padding:12px;border-radius:16px"><small>Bote</small><b style="font-size:26px;margin:0">${eur(sum.collected)}</b></div><div class="pend" style="padding:12px;border-radius:16px"><small>Por cobrar</small><b style="font-size:26px">${eur(sum.pending)}</b></div></div>
+    <div class="label" style="margin:0 16px 6px;font-size:12px">Clasificación · ${plural(r.total_tasks, 'tarea', 'tareas')}</div>
+    ${r.total_tasks && rows.length ? rows.map((x, i) => `<div class="srow"><div class="rk" style="${i < 3 ? 'background:' + medal[i] : ''}">${i+1}</div><span class="grow" style="font-weight:800">${esc(x.name)}</span><span style="font-size:12px;color:var(--muted);font-weight:700">${fmt(x.points)} pts · ${x.tasks} t.</span><span class="avg" style="width:48px;text-align:right;font-size:17px">${fmt(x.average)}</span></div>`).join('') : '<p class="hint" style="padding:8px 16px">Aún no hay puntos en este periodo</p>'}</div>`,
+    `<button class="btn ghost" id="cpy" data-testid="share-copy"><i class="mdi mdi-content-copy"></i>Copiar</button><button class="btn wa" id="wa" data-testid="share-whatsapp"><i class="mdi mdi-whatsapp"></i>WhatsApp</button>`,
+    () => {
+      $('wa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+      $('cpy').onclick = async () => { try { await navigator.clipboard.writeText(text); toast('Texto copiado'); } catch { toast('No se pudo copiar', 'err'); } };
+    });
+}
+
+render();
+</script>
+</body>
+</html>
